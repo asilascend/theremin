@@ -1,0 +1,15 @@
+[Unit]
+Description=Theremin
+After=sound.target
+
+[Service]
+User=chevyduino
+WorkingDirectory=/home/chevyduino/theremin
+ExecStart=/home/chevyduino/theremin/.venv/bin/python3 theremin_v3.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+
