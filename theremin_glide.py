@@ -21,7 +21,7 @@ atexit.register(sensor_b.stop_ranging)
 NEAR = 5
 FAR = 40
 CUTOFF = 50
-PROGRAM = 54
+PROGRAM = 75
 BASE = 67
 RANGE = 12
 
