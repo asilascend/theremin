@@ -21,7 +21,7 @@ PROGRAM = 19
 SCALE = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81]
 
 fs = fluidsynth.Synth()
-fs.start(driver="alsa", device="plughw:Headphones")
+fs.start(driver="alsa", device="plughw:BossDAC")
 sfid = fs.sfload("/usr/share/sounds/sf2/FluidR3_GM.sf2")
 fs.program_select(0, sfid, 0, PROGRAM)
 fs.cc(0, 11, 100)

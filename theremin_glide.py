@@ -21,12 +21,12 @@ atexit.register(sensor_b.stop_ranging)
 NEAR = 5
 FAR = 40
 CUTOFF = 50
-PROGRAM = 75
+PROGRAM = 40
 BASE = 67
 RANGE = 12
 
 fs = fluidsynth.Synth()
-fs.start(driver="alsa", device="plughw:Headphones")
+fs.start(driver="alsa", device="plughw:BossDAC")
 sfid =fs.sfload("/usr/share/sounds/sf2/FluidR3_GM.sf2")
 fs.program_select(0, sfid, 0, PROGRAM)
 fs.cc(0, 101, 0)

@@ -10,5 +10,5 @@ wave = 0.3 * np.sin(2 * np.pi * FREQ * t)
 
 stereo = np.column_stack((wave, wave))
 
-sd.play(stereo, SAMPLE_RATE, device= "Headphones")
+sd.play(stereo, SAMPLE_RATE, device= "BossDAC")
 sd.wait()

@@ -30,7 +30,7 @@ def callback(outdata, frames, time_info, status):
     outdata[:, 1] = wave
     phase = (phase + step * frames) % (2 * np.pi)
 
-stream= sd.OutputStream(samplerate=SAMPLE_RATE, channels=2, device="Headphones", callback=callback)
+stream= sd.OutputStream(samplerate=SAMPLE_RATE, channels=2, device="BossDAC", callback=callback)
 stream.start()
 while True: 
     if sensor.data_ready:
