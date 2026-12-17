@@ -1,0 +1,109 @@
+Two-Hand Theremin (Raspberry Pi)
+
+A theremin you play without touching it. Two time-of-flight distance sensors read your hands in the air. One hand sets the pitch, the other sets the volume. A knob picks the instrument. It runs on a Raspberry Pi 4 and plays through a DAC hat with FluidSynth.
+
+Built as a student project, so it is meant to be copied, changed and learned from.
+
+How it works
+Sensor A (right hand): distance sets the note. Moving your hand makes the pitch glide smoothly.
+Sensor B (left hand): distance sets the volume.
+Knob: a potentiometer read through an MCP3008 chip picks one of 7 instruments.
+Sound: FluidSynth plays General MIDI sounds from a soundfont.
+Parts
+Raspberry Pi 4 (4 GB) with Raspberry Pi OS (Bookworm)
+2 x VL53L1X time-of-flight sensors (CQRobot boards)
+DAC hat (Inno-Maker HiFi DAC HAT, PCM5122, works with the allo-boss-dac-pcm512x-audio overlay)
+MCP3008 analog-to-digital chip
+1 potentiometer (the knob) (B50k or similar B potentiometer)
+Breadboard and jumper wires
+Optional: 0.1 or 0.22 uF ceramic capacitor across the chip's power pins to reduce knob jitter
+Optional: 3D-printed enclosure (box, two sensor arms, hinged lid)
+
+Both sensors share the same I2C address (0x29), so each one gets its own I2C bus.
+
+Wiring
+
+Use 3.3 V only for the sensors and the MCP3008. Never 5 V. Power the Pi off before changing any wires.
+
+Sensor A (hand 1, pitch) on I2C bus 1
+Sensor	Pi pin
+3.3 V	1
+SDA	3
+SCL	5
+GND	6
+Sensor B (hand 2, volume) on I2C bus 3
+Sensor	Pi pin
+3.3 V	17
+SDA	7 (GPIO 4)
+SCL	29 (GPIO 5)
+GND	9
+Knob: MCP3008 and potentiometer
+
+Chip pins are numbered with the notch on the left: pins 1 to 8 run left to right along the bottom row, pins 9 to 16 run right to left along the top row.
+
+MCP3008 pin	Connects to
+1 (CH0)	potentiometer middle leg (wiper)
+9 (DGND)	ground
+10 (CS)	Pi pin 22 (GPIO 25)
+11 (DIN)	Pi pin 19 (MOSI)
+12 (DOUT)	Pi pin 21 (MISO)
+13 (CLK)	Pi pin 23 (SCLK)
+14 (AGND)	ground
+15 (VREF)	3.3 V
+16 (VDD)	3.3 V
+
+Potentiometer: one outer leg to 3.3 V, the other outer leg to ground. If the knob counts backward, swap the two outer legs.
+
+Chip select uses a normal GPIO (pin 22) because the Pi's CE0 pin is held by the kernel SPI driver.
+
+Setup
+Enable I2C and SPI with sudo raspi-config, then Interface Options.
+Edit /boot/firmware/config.txt and add:
+dtoverlay=i2c3,pins_4_5
+dtoverlay=allo-boss-dac-pcm512x-audio
+
+Reboot afterward.
+
+Install FluidSynth and a soundfont:
+sudo apt install fluidsynth fluid-soundfont-gm
+Make a virtual environment and install the libraries:
+python3 -m venv .venv
+source .venv/bin/activate
+pip install adafruit-blinka adafruit-circuitpython-vl53l1x adafruit-extended-bus adafruit-circuitpython-mcp3xxx pyfluidsynth
+Run it:
+python3 theremin_knob.py
+
+If your audio device is not the DAC hat, change plughw:BossDAC in the script to your own ALSA device.
+
+Files
+File	What it does
+theremin_glide.py	Two-sensor theremin with smooth pitch glide. No knob.
+theremin_knob.py	Same, plus the instrument knob. This is the main one.
+knob_input.py	Reads the knob and picks the instrument.
+knob_test.py	Prints the raw knob values so you can check your wiring.
+
+To start the theremin automatically at boot, run it as a systemd service. Stop the service before running a script by hand, or two copies will fight over the sensors and the synth.
+
+Tips and gotchas
+Both sensors read nothing (stuck)? A full power cut clears it. Run sudo shutdown -h now, cut power for a few seconds, then power on again. A plain reboot may not be enough.
+3.3 V only. Do not power the sensors or the MCP3008 from 5 V.
+Wires first, power second. Never plug or unplug sensor wires while the Pi is on.
+"Ring buffer full, try increasing synth polyphony" from FluidSynth usually means more than one copy of the script is running. Stop the extras.
+Knob readings near 0 jump around. That is normal noise at the end of a potentiometer's range. A small capacitor across the chip's power pins helps.
+Both sensors are needed. The script creates both sensors at startup, so if one is loose or not responding, the script stops. Check the wire joints first.
+Instruments use General MIDI program numbers, counted from 0. The knob zones are set in FAVORITES in knob_input.py (75 pan flute, 73 flute, 79 ocarina, 40 violin, 19 organ, 81 sawtooth lead, 54 synth voice). Change them to whatever you like.
+Tuning: NEAR, FAR, BASE and RANGE at the top of the script set the distance range and the pitch range.
+Build order that worked
+Get one sensor reading distances.
+Add the second sensor on its own I2C bus.
+Turn one sensor into sound.
+Add the second sensor as volume.
+Add the knob.
+Build the enclosure last.
+Credits
+
+Built by Aaron, with help from Claude (Anthropic) for code and explanations.
+
+License
+
+MIT. See LICENSE.
